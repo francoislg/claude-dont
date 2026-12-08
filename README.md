@@ -117,9 +117,11 @@ So a worktree without its own `.claude/dont-config.json` behaves like the main c
 | `no-destructive-git`    | `git checkout .` / `git checkout src/` / `git checkout -- ...` / `git restore <path>` — suggests `git stash` | block |
 | `no-pattern-kill`       | `pkill` / `killall` / `xargs kill` / `kill -1` / `kill 0` / negative PIDs — kill exact PIDs only | block |
 
-### `js-ts` — applies to `Edit` and `Write` on `.ts` / `.tsx` / `.js` / `.jsx` files
+### `js-ts` — applies to `Edit` and `Write` on `.ts` / `.tsx` / `.js` / `.jsx` files and the `<script>` blocks of `.svelte` files
 
 Cross-language patterns that are footguns in both TypeScript and JavaScript.
+
+In a `.svelte` component only the `<script>` blocks are checked; markup and `<style>` are skipped. An `Edit` whose `new_string` has no `<script>` tag is checked when the `old_string` it replaces sits inside a script block of the file on disk. A component with `<script lang="ts">` is treated as TypeScript (JSDoc comments nudge as in `.ts`).
 
 | Rule                      | What it blocks / nudges                              | Default severity |
 |---------------------------|------------------------------------------------------|-------------------|
@@ -143,9 +145,9 @@ Cross-language patterns that are footguns in both TypeScript and JavaScript.
 | `no-underscore-rename`    | `foo` → `_foo` rename in an Edit — suppresses unused-var lint instead of removing the variable | block |
 | `no-impl-alias`           | `X as XImpl/XOriginal/XOrig/XRaw/XInner` import alias — almost always an unnecessary wrapper | block |
 
-### `typescript` — applies to `Edit` and `Write` on `.ts` / `.tsx` files ONLY
+### `typescript` — applies to `Edit` and `Write` on `.ts` / `.tsx` files and the `<script lang="ts">` blocks of `.svelte` files
 
-TypeScript-specific syntax patterns. Will not fire on `.js`/`.jsx` files.
+TypeScript-specific syntax patterns. Will not fire on `.js`/`.jsx` files or on Svelte components without `lang="ts"`. Svelte script blocks are found as described under `js-ts`.
 
 | Rule                      | What it blocks / nudges                              | Default severity |
 |---------------------------|------------------------------------------------------|-------------------|

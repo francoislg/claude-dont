@@ -9,8 +9,8 @@ INPUT="$(cat)"
 TOOL_NAME="$(echo "$INPUT" | jq -r '.tool_name // empty')"
 FILE_PATH="$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')"
 
-# Only TS/TSX files
-if [[ ! "$FILE_PATH" =~ \.(ts|tsx)$ ]]; then
+# Only TS/TSX files, and .svelte components with a <script lang="ts"> block
+if [[ ! "$FILE_PATH" =~ \.(ts|tsx|svelte)$ ]]; then
   jq -n '{violations: []}'
   exit 0
 fi
@@ -23,6 +23,17 @@ elif [[ "$TOOL_NAME" == "Edit" ]]; then
 else
   jq -n '{violations: []}'
   exit 0
+fi
+
+if [[ "$FILE_PATH" == *.svelte ]]; then
+  source "${BASH_SOURCE[0]%/*}/../lib/svelte-script.sh"
+  svelte_prepare "$FILE_PATH" "$TOOL_NAME" "$CONTENT" \
+    "$(echo "$INPUT" | jq -r '.tool_input.old_string // empty')"
+  if [[ "$SVELTE_LANG" != "ts" ]]; then
+    jq -n '{violations: []}'
+    exit 0
+  fi
+  CONTENT="$SVELTE_CONTENT"
 fi
 
 # Parse _enabledRules into parallel bash arrays ONCE so per-rule lookups

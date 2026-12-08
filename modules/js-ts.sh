@@ -9,8 +9,8 @@ INPUT="$(cat)"
 TOOL_NAME="$(echo "$INPUT" | jq -r '.tool_name // empty')"
 FILE_PATH="$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')"
 
-# Only TS/TSX/JS/JSX files
-if [[ ! "$FILE_PATH" =~ \.(ts|tsx|js|jsx)$ ]]; then
+# Only TS/TSX/JS/JSX files, and the <script> blocks of .svelte components
+if [[ ! "$FILE_PATH" =~ \.(ts|tsx|js|jsx|svelte)$ ]]; then
   jq -n '{violations: []}'
   exit 0
 fi
@@ -25,6 +25,21 @@ elif [[ "$TOOL_NAME" == "Edit" ]]; then
 else
   jq -n '{violations: []}'
   exit 0
+fi
+
+# Whether the code is TypeScript: decides how JSDoc comments are treated.
+IS_TS=0
+[[ "$FILE_PATH" =~ \.(ts|tsx)$ ]] && IS_TS=1
+
+if [[ "$FILE_PATH" == *.svelte ]]; then
+  source "${BASH_SOURCE[0]%/*}/../lib/svelte-script.sh"
+  svelte_prepare "$FILE_PATH" "$TOOL_NAME" "$CONTENT" "$OLD_CONTENT"
+  if [[ "$SVELTE_LANG" == "none" ]]; then
+    jq -n '{violations: []}'
+    exit 0
+  fi
+  [[ "$SVELTE_LANG" == "ts" ]] && IS_TS=1
+  CONTENT="$SVELTE_CONTENT"
 fi
 
 # Parse _enabledRules into parallel bash arrays ONCE so per-rule lookups
@@ -266,8 +281,7 @@ run_rule "no-impl-alias"          "regex" '\bas[[:space:]]+[A-Za-z_][A-Za-z0-9_]
 # The rare cost is a false positive on a TS multiplication line-continuation
 # (e.g. '* b;'), which reads as a '*'-continuation line.
 if has_rule "nudge-overcomment" && [[ -n "$CONTENT" ]]; then
-  oc_is_ts=0
-  [[ "$FILE_PATH" =~ \.(ts|tsx)$ ]] && oc_is_ts=1
+  oc_is_ts="$IS_TS"
 
   oc_matches=""
   oc_run_len=0

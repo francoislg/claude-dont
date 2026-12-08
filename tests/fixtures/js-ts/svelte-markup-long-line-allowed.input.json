@@ -1,0 +1,9 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Write",
+  "cwd": "__CLAUDE_DONT_TEST_CWD__",
+  "tool_input": {
+    "file_path": "__CLAUDE_DONT_TEST_CWD__/src/Foo.svelte",
+    "content": "<script lang=\"ts\">\n  let count = $state(0);\n</script>\n\n<button class=\"px-4\">{count}</button>\n<div class=\"flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-white px-4 py-3 shadow-sm hover:bg-gray-50\">\n</div>\n"
+  }
+}

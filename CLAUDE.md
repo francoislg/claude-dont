@@ -37,10 +37,11 @@ Guidance for Claude Code when working in this repository.
 dont.sh                        # entry point
 lib/resolve-repo.sh            # sourced by dont.sh: enclosing repo, worktree → main checkout, remote key, project config path (bash builtins only — keep it fork-free, it runs on every call)
 lib/load-config.sh             # 4-layer config merge (defaults, user, user.projects[repo key], project) + rule-value normalization
+lib/svelte-script.sh           # isolates .svelte <script> blocks for js-ts / typescript
 modules/
   globalTools.sh               # rules in the `globalTools` config category (Bash)
-  js-ts.sh                     # `js-ts` category (.ts/.tsx/.js/.jsx)
-  typescript.sh                # `typescript` category (.ts/.tsx only)
+  js-ts.sh                     # `js-ts` category (.ts/.tsx/.js/.jsx + .svelte scripts)
+  typescript.sh                # `typescript` category (.ts/.tsx + .svelte lang="ts" scripts)
   sveltekit.sh                 # `sveltekit` category (.svelte*, SvelteKit projects)
   terraform.sh                 # `terraform` category (.tf/.tfvars)
   banned-words.sh              # `banned-words` category (any file + opt-in Bash; word list from user config only)
